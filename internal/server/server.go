@@ -1,12 +1,16 @@
 package server
 
 import (
+	"context"
 	"embed"
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
+
+	"github.com/bluengo/yt-dlp-web/internal/downloader"
 )
 
 //go:embed assets
@@ -50,9 +54,7 @@ func downloadHandler(w http.ResponseWriter, r *http.Request) {
 
 	urls := splitLines(r.FormValue("youtube-urls"))
 
-	// call downloader placeholder
-
-	log.Printf("URLs: %v\n", urls)
+	callDownloader(urls)
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
@@ -70,4 +72,22 @@ func splitLines(text string) []string {
 	}
 
 	return lines
+}
+
+// TODO: Remove coupling between server and downloader (func `callDownloader`)
+// Use channels or a queue to communicate between them
+func callDownloader(urls []string) {
+	var downloadsDir string = os.Getenv("HOME") + "/Downloads"
+
+	downloader, err := downloader.NewDownloader(downloadsDir)
+	if err != nil {
+		log.Printf("Error creating downloader: %v\n", err)
+		return
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	// Download the Links
+	downloader.Download(ctx, urls)
 }

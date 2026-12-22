@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 
@@ -17,12 +16,14 @@ import (
 var assets embed.FS
 
 type Server struct {
-	port int
+	folder string
+	port   int
 }
 
-func NewServer(port int) *Server {
+func NewServer(folder string, port int) *Server {
 	return &Server{
-		port: port,
+		folder: folder,
+		port:   port,
 	}
 }
 
@@ -36,7 +37,7 @@ func (s *Server) Start() {
 
 	fileServer := http.FileServer(http.FS(assetsFS))
 	http.Handle("/", fileServer)
-	http.HandleFunc("/download", downloadHandler)
+	http.HandleFunc("/download", s.downloadHandler)
 
 	log.Printf("Starting server on %s...\n", portStr)
 
@@ -46,7 +47,7 @@ func (s *Server) Start() {
 	}
 }
 
-func downloadHandler(w http.ResponseWriter, r *http.Request) {
+func (s *Server) downloadHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -54,7 +55,8 @@ func downloadHandler(w http.ResponseWriter, r *http.Request) {
 
 	urls := splitLines(r.FormValue("youtube-urls"))
 
-	callDownloader(urls)
+	callDownloader(urls, s.folder)
+	log.Printf("Finished downloading %v\n", urls)
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
@@ -76,10 +78,8 @@ func splitLines(text string) []string {
 
 // TODO: Remove coupling between server and downloader (func `callDownloader`)
 // Use channels or a queue to communicate between them
-func callDownloader(urls []string) {
-	var downloadsDir string = os.Getenv("HOME") + "/Downloads"
-
-	downloader, err := downloader.NewDownloader(downloadsDir)
+func callDownloader(urls []string, folder string) {
+	downloader, err := downloader.NewDownloader(folder)
 	if err != nil {
 		log.Printf("Error creating downloader: %v\n", err)
 		return

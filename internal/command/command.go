@@ -2,6 +2,7 @@ package command
 
 import (
 	"log"
+	"os"
 	"os/exec"
 )
 
@@ -18,5 +19,8 @@ func RunCommand(link string, outputDir string) error {
 		"-o", outputDir+"/%(title)s.%(ext)s",
 		link,
 	)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
 	return cmd.Run()
 }

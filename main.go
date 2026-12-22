@@ -1,20 +1,29 @@
 package main
 
 import (
+	"flag"
 	"log"
-	//	"os"
+	"os"
 
 	"github.com/bluengo/yt-dlp-web/internal/server"
 )
 
-const (
-	exampleURL = "https://www.youtube.com/watch?v=2wVTBOTsqmo"
-	port       = 8080
+var (
+	folder string
+	port   int
 )
+
+func init() {
+	defaultFolder := os.Getenv("HOME") + "/Downloads"
+
+	flag.StringVar(&folder, "folder", defaultFolder, "Path to the folder where downloads will be placed")
+	flag.IntVar(&port, "port", 8080, "TCP Port to expose the Web service")
+	flag.Parse()
+}
 
 func main() {
 	log.Println("Starting yt-dlp-web...")
 
-	s := server.NewServer(port)
+	s := server.NewServer(folder, port)
 	s.Start()
 }

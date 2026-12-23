@@ -8,7 +8,7 @@ import (
 
 	"github.com/bluengo/yt-dlp-web/internal/command"
 	"github.com/bluengo/yt-dlp-web/internal/url"
-	"golang.org/x/sync/errgroup"
+	//"golang.org/x/sync/errgroup"
 )
 
 const numWorkers = 3
@@ -32,21 +32,24 @@ func NewDownloader(outputDir string) (*Downloader, error) {
 }
 
 func (d *Downloader) Download(ctx context.Context, links []string) {
-	errgrp, ctx := errgroup.WithContext(ctx)
+	// errgrp, ctx := errgroup.WithContext(ctx)
 
+	// for _, link := range links {
+	// 	errgrp.Go(func() error {
+	// 		select {
+	// 		case d.semaphore <- struct{}{}:
+	// 			defer func() {
+	// 				<-d.semaphore
+	// 			}()
+	// 		case <-ctx.Done():
+	// 			return ctx.Err()
+	// 		}
+
+	// 		return worker(link, d.folder)
+	// 	})
+	// }
 	for _, link := range links {
-		errgrp.Go(func() error {
-			select {
-			case d.semaphore <- struct{}{}:
-				defer func() {
-					<-d.semaphore
-				}()
-			case <-ctx.Done():
-				return ctx.Err()
-			}
-
-			return worker(link, d.folder)
-		})
+		worker(link, d.folder)
 	}
 }
 

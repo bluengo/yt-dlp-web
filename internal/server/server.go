@@ -56,7 +56,6 @@ func (s *Server) downloadHandler(w http.ResponseWriter, r *http.Request) {
 	urls := splitLines(r.FormValue("youtube-urls"))
 
 	callDownloader(urls, s.folder)
-	log.Printf("Finished downloading %v\n", urls)
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

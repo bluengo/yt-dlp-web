@@ -9,7 +9,8 @@ import (
 const command = "yt-dlp"
 
 func RunCommand(link string, outputDir string) error {
-	log.Println("Running yt-dlp command...")
+	log.Println("Running yt-dlp command")
+	log.Printf("Downloading %s...\n", link)
 	cmd := exec.Command(
 		command,
 		"--no-playlist",
